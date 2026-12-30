@@ -24,8 +24,19 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install zsh
-        run: sudo apt-get update && sudo apt-get install -y zsh
+      # Workaround: since Ubuntu 25.10, coreutils come from uutils, whose dd
+      # 0.10.0 rejects O_DIRECT (iflag/oflag=direct) on ext4 with "Invalid
+      # input" because its buffer is not aligned. hash_compute and
+      # file_copy_verified rely on it. Swap in GNU coreutils, as on Fedora, and
+      # drop them once uutils fixes these issues (and the step's name):
+      # https://github.com/uutils/coreutils/issues/12085 (read)
+      # https://github.com/uutils/coreutils/issues/9003 (write)
+      - name: Install zsh and GNU coreutils
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --allow-remove-essential \
+            zsh coreutils-from-gnu coreutils-from-uutils-
+          dd --version | head -n 1
 
       - name: Lint
         run: make lint
