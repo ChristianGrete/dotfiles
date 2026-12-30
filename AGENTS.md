@@ -196,6 +196,13 @@ This order matters: aliases reference functions, so functions must load first.
 Extensions load after the core modules so they may rely on the core API.
 Loaders run last because they may depend on all preceding modules.
 
+**Projects directory.** `environment.sh` exports `PROJECTS` per OS: on Linux
+from `XDG_PROJECTS_DIR` in `${XDG_CONFIG_HOME:-~/.config}/user-dirs.dirs`
+(parsed in pure shell), on macOS as `~/Projects`. It stays unset unless the
+directory exists; a value of `$HOME` counts as unconfigured. `WORKSPACE`
+(`~/Workspace`) is independent of it and remains during the migration to
+`PROJECTS`.
+
 **VeraCrypt volume dotfiles.** A volume mounted at `/media/veracrypt*` may
 provide a dotfile at its root, which the loader offers to source after a
 `[y/N]` prompt. The prompt is shown only when stdin is a terminal; scripted
@@ -507,9 +514,9 @@ command name as prefix (e.g., `build: done (version abc1234).`):
   only for the duration of a single source call, then immediately unset.
 - Prompt internals use the `__dotfiles_prompt_*` subnamespace (e.g.,
   `__dotfiles_prompt_git`, `__dotfiles_prompt_git_state`).
-- Well-known environment variables (`VISUAL`, `EDITOR`, `WORKSPACE`) are
-  exempt from namespacing because they follow established conventions or
-  serve as intentional user-facing exports.
+- Well-known environment variables (`VISUAL`, `EDITOR`, `WORKSPACE`,
+  `PROJECTS`) are exempt from namespacing because they follow established
+  conventions or serve as intentional user-facing exports.
 
 ## What NOT to Do
 
